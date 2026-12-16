@@ -19,11 +19,13 @@ class Test(HTMLParser):
 sitemap={n.text for n in X.parse(D/'sitemap.xml').iter() if n.tag.endswith('loc')}
 texts=set();titles=set();refs=[];assets=set();origins=set()
 for f in D.rglob('*.html'):
+ if f.parent.name=='manage':continue
  html=f.read_text()
  page=Test();page.feed(html)
- title=re.search('<title>(.*?)</title>',html)[1]
- assert page.h1==1 and title not in titles and page.meta and page.meta not in texts, f
- texts.add(page.meta);titles.add(title)
+ edition='world' if 'international' in f.parts else 'india'
+ title=edition+re.search('<title>(.*?)</title>',html)[1]
+ assert page.h1==1 and title not in titles and page.meta and edition+page.meta not in texts, f
+ texts.add(edition+page.meta);titles.add(title)
  if f.name!='404.html':
   assert page.canonical in sitemap and urlsplit(page.canonical).path=='/'+str(f.relative_to(D)).removesuffix('index.html'), f
   sitemap.remove(page.canonical)
@@ -39,7 +41,7 @@ for f in D.rglob('*.html'):
   if file.suffix=='.html':refs.append(file)
   else:assets.add(file)
 assert not sitemap
-assert all(p in refs for p in D.rglob('index.html'))
+assert all(p in refs for p in D.rglob('index.html') if p.parent.name!='manage')
 print(len(titles),'unique titles, descriptions and structured pages including the 404 page.',len(refs),'internal page references verified.',len(assets),'static resources in page markup.')
 # Review builds stay out of search until an explicit launch decision.
 root=urlsplit(re.search(r'<link rel="canonical" href="([^"]+)"',(D/'index.html').read_text())[1])
@@ -47,6 +49,7 @@ expected=root.scheme+'://'+root.netloc
 assert all(u.text.startswith(expected+'/') for u in X.parse(D/'sitemap.xml').iter() if u.tag.endswith('loc'))
 assert 'noindex' in (D/'_headers').read_text()
 for f in D.rglob('*.html'):
+ if f.parent.name=='manage':continue
  raw=f.read_text()
  assert '<meta name="robots" content="noindex' in raw, f
  assert '<meta property="og:image" content="'+expected+'/media/share.jpg">' in raw
@@ -60,7 +63,7 @@ for f in D.rglob('*.html'):
    page=(D/u.path.lstrip('/')/'index.html').read_text()
    assert 'id="'+u.fragment+'"' in page,(f,ref)
   if not u.scheme and u.query.startswith('session='):
-   assert 'id="'+u.query.split('=',1)[1]+'"' in (D/'book/index.html').read_text()
+   assert ('value="'+u.query.split('=',1)[1]+'"' in (D/u.path.lstrip('/')/'index.html').read_text() or 'id="'+u.query.split('=',1)[1]+'"' in (D/u.path.lstrip('/')/'index.html').read_text()),(f,ref)
  for node in json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',raw)[1])['@graph']:
   if node['@type']=='FAQPage':
    for q in node['mainEntity']:
@@ -69,5 +72,12 @@ for f in D.rglob('*.html'):
   if node['@type']=='Service' and 'offers' in node:
    assert ('₹'+format(node['offers']['price'],',')).replace('100,000','1,00,000') in raw
 assert (D/'media/share.jpg').is_file()
-assert len(re.findall('https://www.pujasharma.co.in/booking-calendar/',(D/'book/index.html').read_text()))==3
-print('Review directives, canonical origin, linked fragments, visible FAQ and service data and three calendar destinations passed.')
+for f in D.rglob('*'):
+ if f.suffix in ('.html','.js','.xml'):
+  assert not re.search(r'pujasharma[.]co[.]in|25,000|25000|45.minute|about three hours|about 3 hours|RTT_ACTION|FAQ_LIST|SWITCHHERE',f.read_text(),re.I), f
+for edition in [D,D/'international']:
+ rtt=(edition/'sessions/rtt/index.html').read_text()
+ assert '₹35,000' in rtt and '21 days' in rtt and 'within a week' in rtt.lower()
+ assert (edition/'practice/listening/index.html').read_text().count('class="tick"')==21
+ assert 'wa.me/919818939687' in rtt
+print("Both editions passed. No legacy website references. Fee, listening days and WhatsApp destinations verified.")

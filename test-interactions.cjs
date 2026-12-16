@@ -1,6 +1,7 @@
 // Focused unit tests for site.js. No browser or real requests.
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const src=fs.readFileSync('public/site.js','utf8');
+const world=process.argv.includes('--world');
+const src=fs.readFileSync(world?'public/international/site.js':'public/site.js','utf8');
 let total=0;
 function env(selected='',extra=false,storage=new Map()){
  const nodes={},sets={};
@@ -26,7 +27,7 @@ function env(selected='',extra=false,storage=new Map()){
  sets['[data-filter]']=['all','single','private','group'].map(filter=>Object.assign(new Element(filter),{dataset:{filter}}));
  sets['.sessions .session']=['coaching','meditation','rtt','body-image','sister-code'].map(key=>{const a=new Element(key);a.setAttribute('href','/sessions/'+key+'/');return a});
  }
- if(extra)sets['.tick']=Array.from({length:7},(_,i)=>new Element(i));
+ if(extra)sets['.tick']=Array.from({length:21},(_,i)=>new Element(i));
  const doc=new Element('document');
  sets['.pick']=['coaching','meditation','sister-code','rtt','body-image'].map(key=>new Element(key));
  sets['[data-quiz]']=[new Element('quiz')];sets['.dots button']=[0,1,2].map(i=>new Element(i));
@@ -46,8 +47,8 @@ for(let goal=0;goal<7;goal++)for(let format=0;format<4;format++)for(let privacy=
  for(const index of [goal,format,privacy,style,time])choices['.options button'][index].onclick();
  const result=ui['#questions'].innerHTML;
  const hrefs=Array.from(result.matchAll(/href="([^"]+)"/g),m=>m[1]);
- assert.equal(hrefs.length,3);hrefs.forEach(h=>assert.ok(fs.existsSync('public'+h+'index.html'),h));
- const first=hrefs[0];
+ assert.equal(hrefs.length,world?4:3);hrefs.forEach(h=>assert.ok(fs.existsSync('public'+h+'index.html'),h));
+ const first=hrefs[0].replace('/international/','/');
  if(!time||privacy===2||format===3)assert.ok(!first.startsWith('/sessions/'));
  if(privacy===0||style===0||time!==3)assert.ok(!first.includes('sister-code'));
  if(!style)assert.ok(!first.includes('meditation'));
@@ -71,6 +72,7 @@ b.sets['[data-filter]'].forEach((btn,i)=>{
  btn.onclick(); assert.equal(b.sets['.sessions .session'].filter(a=>!a.hidden).length,[5,2,3,2][i]);
  assert.equal(btn.attrs['aria-pressed'],'true');
 });
+assert.ok(b.c.calendar('2027-01-02','17:00',21).includes('COUNT=21'));
 const ics=b.c.calendar('2027-01-02','17:00');
 assert.ok(ics.includes('DTSTART:20270102T170000')&&ics.includes('COUNT=7')&&ics.includes('CLASS:PRIVATE')&&!ics.includes('Puja'));
 for (const [day,expected] of [['2027-01-05','3:30'],['2027-07-05','4:30']])assert.ok(b.c.convert(day,'17:00','America/Los_Angeles').includes(expected));

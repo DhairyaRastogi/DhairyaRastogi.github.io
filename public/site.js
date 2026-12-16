@@ -96,7 +96,7 @@ document.addEventListener('click',event=>{
  const href=a.getAttribute('href')||'';
  if(href.startsWith('mailto:'))signalAction('email_draft');
  if(href.startsWith('tel:'))signalAction('phone_link');
- if(href.startsWith('https://www.pujasharma.co.in/booking-calendar/'))signalAction('calendar_open');
+ if(href.includes('/book/'))signalAction('calendar_open');
 });
 all('[data-quiz]').forEach(b=>b.onclick=e=>{if(!chooser.showModal)return;e.preventDefault();chooser.showModal();start();signalAction('finder_start')});
 chooser.addEventListener('close',()=>{answers=[];box.replaceChildren()});
@@ -157,10 +157,10 @@ if(zones){
 }
 const checklist=$('.checklist');
 if(checklist){
- const key='personal-week-v1',keep=$('#keep'),days=all('.tick'),count=$('#count');
+ const key='personal-listening-21-v2',keep=$('#keep'),days=all('.tick'),count=$('#count');
  function status(){
   const done=days.filter(d=>d.checked).length;
-  count.textContent=done+' of 7 marked this week.';
+  count.textContent=done+' of '+days.length+' listening days marked.';
   try{
    if(keep.checked)localStorage.setItem(key,days.map(d=>Number(d.checked)).join(''));
    else localStorage.removeItem(key);
@@ -168,14 +168,14 @@ if(checklist){
  }
  try{
   const value=localStorage.getItem(key);
-  if(/^[01]{7}$/.test(value)){keep.checked=true;days.forEach((d,i)=>d.checked=value[i]==='1')}
+  if(value&&value.length===days.length&&/^[01]+$/.test(value)){keep.checked=true;days.forEach((d,i)=>d.checked=value[i]==='1')}
  }catch{}
  checklist.hidden=false;checklist.onchange=status;
  $('#clear').onclick=()=>{days.forEach(d=>d.checked=false);keep.checked=false;status()};status();
 }
-function calendar(day,hour){
+function calendar(day,hour,count=7){
  const id=day.replaceAll('-','')+'T'+hour.replace(':','')+'00';
- return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Personal Time//Reminders//EN','BEGIN:VEVENT','UID:'+id+'-'+Date.now()+'@personal-time.invalid','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART:'+id,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT=7','SUMMARY:Personal time','CLASS:PRIVATE','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Personal time','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Personal Time//Reminders//EN','BEGIN:VEVENT','UID:'+id+'-'+Date.now()+'@personal-time.invalid','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+'Z','DTSTART:'+id,'DURATION:PT10M','RRULE:FREQ=DAILY;COUNT='+count,'SUMMARY:Personal time','CLASS:PRIVATE','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Personal time','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
 }
 const reminders=$('#reminders');
 if(reminders){
@@ -184,13 +184,13 @@ if(reminders){
  day.min=day.value=dateKey();
  reminders.onsubmit=e=>{
   e.preventDefault();
-  if(new Date(day.value+'T'+hour.value).getTime()<=Date.now()){$('#saved').textContent='Choose a future time to include all seven days.';return}
-  const file=new Blob([calendar(day.value,hour.value)],{type:'text/calendar;charset=utf-8'});
+  if(new Date(day.value+'T'+hour.value).getTime()<=Date.now()){$('#saved').textContent='Choose a future time to include all reminders.';return}
+  const file=new Blob([calendar(day.value,hour.value,checklist?21:7)],{type:'text/calendar;charset=utf-8'});
   const anchor=document.createElement('a');
   anchor.href=URL.createObjectURL(file);anchor.download='personal-time.ics';
   document.body.append(anchor);anchor.click();anchor.remove();
   setTimeout(()=>URL.revokeObjectURL(anchor.href),30000);
-  $('#saved').textContent='Open personal-time.ics in your calendar and confirm the seven reminders.';
+  $('#saved').textContent='Open personal-time.ics in your calendar and confirm the reminders.';
  };
 }
 const filters=all('[data-filter]');

@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex,nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Manage appointments | Transform with Puja</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/diary.css"><script src="/manage/owner.js" defer></script></head>
+<body><main class="wrap space manager"><p class="kicker">Transform with Puja · Private workspace</p><h1>My <em>calendar.</em></h1>
+<form id="login"><label>Owner access key<input id="key" type="password" required autocomplete="current-password"></label><button class="btn">Sign in</button></form>
+<p id="feedback" role="status"></p><section id="office" hidden>
+<div class="actions"><button id="reload" class="btn">Refresh calendar</button><button id="logout" class="textlink">Sign out</button></div>
+<p class="sub">All times here are in New Delhi. Coaching and meditation appear on both sites. RTT intake pairs appear on the India site only. New requests need your reply. No automatic emails are sent.</p>
+<div class="ownerPanel"><h2>Publish a time</h2><form id="create"><label>Appointment<select id="type"><option value="coaching">Coaching · 60 min</option><option value="meditation">Meditation · 30 min</option><option value="rtt">RTT · two 2-hour appointments</option><option value="private">Private follow-up · 30 min</option></select></label><label>Start in India<input type="datetime-local" required id="first"></label><label hidden id="secondRow">Hypnosis within 7 days<input type="datetime-local" id="second"></label><button class="btn" id="publish">Publish time</button></form><p class="note">Offer times at least 24 hours ahead. A private follow-up is only visible to you. Add both follow-ups separately during the 21 days of listening.</p></div>
+<details class="ownerPanel"><summary>RTT reply for WhatsApp · India</summary><label>Copy into the client’s conversation<textarea style="width:100%;display:block;font:inherit" rows="10" id="replyText" readonly>*How does my RTT programme work?*
+
+Rapid Transformational Therapy (RTT) is a personalised five-part process. Together, we explore beliefs, experiences and emotional patterns that may be influencing your life today.
+
+*1. Consultation and intake · About 2 hours*
+We talk about what brings you here, your personal history and what you would like to change.
+
+*2. Hypnosis and regression · About 2 hours*
+Within a week of your intake, we set aside uninterrupted time for guided hypnosis, regression and positive suggestions. You can pause or stop at any point.
+
+*3. Your personalised recording · 21 days*
+After our main session, I create a recording especially for you. You listen to it daily for 21 days to revisit our work.
+
+*4 &amp; 5. Two weekly follow-ups · 30 minutes each*
+During those 21 days, we review your progress, address concerns and explore how to put the work into practice. If needed, I also include an additional meditation session at no extra charge.
+
+*Energy exchange in India · ₹35,000*
+The full programme includes four live appointments totalling about five hours, your personalised recording and any additional meditation support you need.
+
+RTT does not replace medical or psychiatric care. Experiences vary and results are not guaranteed.
+
+If you’d like to explore whether this is right for you, I can suggest two dates for the first appointments. You can keep personal details for our private conversation.
+
+Warmly,
+Puja Sharma
+</textarea></label><button type="button" class="textlink" id="copyText">Copy WhatsApp reply</button><span id="copied" role="status"></span></details><h2>Requests &amp; bookings</h2><p class="sub">Use Reply to contact each client. Confirming removes the time from public view. Confirm only after agreeing the session, fee and arrangements. Notify the client yourself before declining or cancelling.</p><div id="queue"></div>
+<h2>My published times</h2><div id="inventory"></div></section></main></body></html>
