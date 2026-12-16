@@ -1,4 +1,4 @@
-"""Optional final metadata pass for the public preview, using only Python's standard library."""
+"""Set the HTTPS origin for every public metadata reference."""
 from pathlib import Path
 from urllib.parse import urlsplit
 import sys,re,json
@@ -16,6 +16,7 @@ for file in root.rglob('*.html'):
     s=file.read_text()
     s=re.sub(r'(<(?:link rel="canonical" href|meta property="og:(?:url|image)" content)=")([^"]+)"',lambda m:m[1]+update(m[2])+'"',s)
     s=re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)',lambda m:m[1]+json.dumps(update(json.loads(m[2])),ensure_ascii=False)+m[3],s)
+    s=s.replace(previous+'/',arg+'/')
     file.write_text(s)
 print('Updated metadata for',arg)
 for name in ('sitemap.xml','robots.txt'):

@@ -365,3 +365,10 @@ img{height:auto}
 @media(max-width:920px){.world-grid,.world-intro,#world-request{grid-template-columns:1fr;gap:0}.world-intro>div+div,#world-request>div+div{margin-top:20px}}
 @media(max-width:650px){.world-table{font-size:.9rem}.world-table td{white-space:nowrap}.world-table tr>*{padding:12px 3px}.world-fields{grid-template-columns:1fr;gap:0}#world-list{gap:8px}#world-list strong{font-size:.9rem}.world-select,.world-slots,#world-request{padding:22px 16px}.world-table th:first-child{overflow-wrap:anywhere}.world-intro h1{font-size:clamp(2.5rem,11vw,3.6rem)}}
 @media(max-width:420px){#world-list{grid-template-columns:1fr}#world-list button{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:12px 9px;gap:6px}.world-table{font-size:.84rem}}
+.business{margin:0 0 20px;font-size:.94rem;overflow-wrap:anywhere}
+.business p+p{margin-top:6px}
+.host-invite{align-self:center;background:var(--tint);padding:clamp(28px,4vw,60px);border-radius:5px}
+.host-invite h2{font-size:clamp(2.15rem,3.2vw,3.45rem);margin:12px 0 18px}
+.host-invite .textlink{margin-top:20px}
+.booking .request-short{display:none}
+@media(max-width:440px){.booking .request-short{display:inline}.booking .request-long{display:none}.head .booking{min-width:60px;justify-content:center;min-height:44px}.head .hamb{min-width:34px}}

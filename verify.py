@@ -77,7 +77,80 @@ for f in D.rglob('*'):
   assert not re.search(r'pujasharma[.]co[.]in|25,000|25000|45.minute|about three hours|about 3 hours|RTT_ACTION|FAQ_LIST|SWITCHHERE',f.read_text(),re.I), f
 for edition in [D,D/'international']:
  rtt=(edition/'sessions/rtt/index.html').read_text()
- assert '₹35,000' in rtt and '21 days' in rtt and 'within a week' in rtt.lower()
+ assert (('₹35,000' in rtt) if edition==D else ('International fee' in rtt and '₹' not in rtt)) and '21 days' in rtt and 'within a week' in rtt.lower()
  assert (edition/'practice/listening/index.html').read_text().count('class="tick"')==21
  assert 'wa.me/919818939687' in rtt
 print("Both editions passed. No legacy website references. Fee, listening days and WhatsApp destinations verified.")
+
+# Safeguards shared by both public editions and the owner console.
+class Safeguards(HTMLParser):
+ def handle_starttag(self,tag,attrs):
+  a=dict(attrs)
+  assert tag not in ('iframe','embed','object'), (f,tag)
+  assert not any(k.startswith('on') for k in a), (f,tag)
+  for key in ('src','poster','srcset','action'):
+   if key in a:
+    assert not re.search(r'//|^[a-z]+:',a[key],re.I),(f,key)
+  if tag=='link' and a.get('rel') in ('stylesheet','preload','preconnect','dns-prefetch'):
+   assert not urlsplit(a['href']).netloc,f
+  if tag=='input' and a.get('type')=='checkbox':
+   assert 'checked' not in a,f
+  if tag=='img': assert 'alt' in a,f
+for f in D.rglob('*.html'):
+ raw=f.read_text()
+ Safeguards().feed(raw)
+ if f.parent.name=='manage': continue
+ prefix='/international/' if 'international' in f.parts else '/'
+ for name in ['privacy','policies','terms','cookies','accessibility','help']:
+  assert f'href="{prefix}{name}/"' in raw,(f,name)
+ assert 'full session charge' not in raw.lower(),f
+for edition in [D,D/'international']:
+ book=(edition/'book/index.html').read_text()
+ assert re.search(r'<input (?=[^>]*required)(?=[^>]*id="consent")(?=[^>]*type="checkbox")',book)
+ assert 'id="support-form"' in (edition/'help/index.html').read_text()
+ assert 'id="forget-progress"' in (edition/'cookies/index.html').read_text()
+version=re.search(r"export const notice='([^']+)'",Path('calendar.mjs').read_text())[1]
+for name in ['care.js','diary.js']: assert version in (D/name).read_text()
+print('Local resources, policy links, form defaults, storage controls and notice versions verified.')
+
+# Check service-to-calendar handoffs, regional pricing, localisation, document structure.
+from urllib.parse import parse_qs
+class Structure(HTMLParser):
+ def __init__(self):
+  super().__init__()
+  self.stack=[]
+ def handle_starttag(self,tag,attrs):
+  if tag not in 'br area img source track hr link meta input wbr embed base col'.split(): self.stack.append(tag)
+ def handle_endtag(self,tag):
+  assert self.stack and self.stack.pop()==tag,(f,tag)
+for f in D.rglob('*.html'):
+ raw=f.read_text()
+ doc=Structure();doc.feed(raw);assert not doc.stack,f
+ if f.parent.name=='manage' or f.name=='404.html':continue
+ world='international' in f.parts
+ rel=str(f.relative_to(D)).removeprefix('international/').removesuffix('index.html')
+ if world:assert not re.search('₹|INR|You Can Be Thin',raw),f
+ assert not re.search(r'preview only|these sample times|placeholder text|TBD|TODO|approval pending|do not publish|You Can Be Thin',raw,re.I),f
+ for locale,part in [('en-IN','/'),('en','/international/'),('x-default','/international/')]:
+  assert f'hreflang="{locale}" href="{expected}{part}{rel}"' in raw,f
+ page=Test();page.feed(raw)
+ for ref in page.urls:
+  url=urlsplit(ref)
+  if not url.path.endswith('/book/') or not url.query:continue
+  target=(D/url.path.strip('/')/'index.html').read_text()
+  for key,values in parse_qs(url.query).items():
+   for value in values:assert 'value="'+value+'"' in target or 'id="'+value+'"' in target,(f,ref)
+world_book=(D/'international/book/index.html').read_text()
+rates=(D/'international/online/index.html').read_text()
+pairs=re.findall('<option data-currency="(.*?)" data-coaching="([0-9]+)" data-meditation="([0-9]+)" value="([A-Z]+)"',world_book)
+assert len(pairs)==10
+for currency,coaching,meditation,region in pairs:
+ for service,amount in [('coaching',coaching),('meditation',meditation)]:
+  assert re.search(f'region={region}&amp;session={service}"[^>]*>{currency} {amount}</a>',rates),(service,region)
+assert 'value="" selected disabled' in world_book
+assert 'function sample()' not in (D/'diary.js').read_text()
+print('All HTML tags balanced. Both editions, 20 international price links and matching alternates verified.')
+for row in (D/'_redirects').read_text().splitlines():
+ old,new,code=row.split()
+ assert old.rstrip('/')!=new.rstrip('/') and code=='301' and (D/new.strip('/')/'index.html').is_file()
+print('Legacy redirects resolve to internal destinations.')

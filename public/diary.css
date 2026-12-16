@@ -46,4 +46,23 @@
 #login{max-width:550px}
 @media(max-width:880px){.desk-grid,.sendBox{grid-template-columns:1fr}.journey li{padding-left:22px}.journey{margin-left:6px}}
 @media(max-width:520px){.desk-grid>div,.sendBox>div{padding:23px 16px}.weekdays,#dayGrid{gap:2px}.months button{width:40px;height:40px}#dayGrid button{font-size:.96rem}.rtt-head h1{font-size:clamp(1.95rem,9.6vw,2.75rem)}.dayTitle h3{font-size:1.4rem}.ownerPanel{padding:18px}}
+#availability{margin:10px 0 14px}
+#ask-alternative,#reloadTimes{margin:14px 12px 0 0;min-height:44px}
+#done:not(:empty){margin-top:24px;padding:22px;background:#e4ede3;border-left:4px solid #315446;color:var(--ink);overflow-wrap:anywhere}
+#save-request{margin-top:12px}
+#slotList button{overflow-wrap:anywhere}
+#statusMessage:empty{margin:0}
+#chatRequest{display:inline-flex;min-height:44px;align-items:center}
+#myTimes{overflow-wrap:anywhere}
+#planner .quote strong,#slotList button{line-height:1.3}
+.world-table td a{display:inline-block;text-decoration:underline;text-underline-offset:4px;min-height:44px;align-content:center}
+.world-table td a:hover{color:var(--gold)}
+@media(max-width:480px){.world-table th,.world-table td{font-size:.88rem;padding-inline:3px}.world-table th[scope=row]{overflow-wrap:anywhere}.world-table td{padding-block:3px}}
+@media(max-width:365px){.world-table th,.world-table td{font-size:.8rem}}
 
+#planner select,#enquire input,.manager input,.manager select{font-size:1rem}
+#planner .months h2,#planner #dayTitle{overflow-wrap:anywhere}
+#planner .months button{flex-shrink:0}
+#planner .dayTitle{flex-wrap:wrap}
+#planner .quote strong{overflow-wrap:anywhere}
+@media(max-width:420px){#planner .months{gap:5px}#planner .months h2{font-size:1.25rem;text-align:center}}

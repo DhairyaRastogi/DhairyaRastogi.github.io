@@ -14,7 +14,7 @@ ops({op:'add',first,second,kind:'rtt'});
 assert.equal(times().length,1);
 for(const t of [first,first+hour,second,second+hour])assert.equal(ops({op:'add',kind:'meditation',first:t}).status,409);
 const pair=times()[0];
-const request=(s,email,market='IN')=>ops({...s,op:'request',email,market,zone:'America/Los_Angeles',consent:true},false);
+const request=(s,email,market='IN')=>ops({...s,op:'request',email,market,zone:'America/Los_Angeles',consent:true,notice:'2026-12-16.1'},false);
 assert.ok(request(pair,'test@example.org','US').error);
 assert.ok(request(pair,'bad').error);
 assert.ok(request(pair,'test@example.org').received);
@@ -40,4 +40,3 @@ assert.equal(times().length,0);
 assert.equal(ops({op:'list'},true,now+50*day).requests.length,0);
 assert.equal(throttle(sql,'token',1,now),true);assert.equal(throttle(sql,'token',1,now),false);assert.equal(throttle(sql,'token',1,now+hour+1),true);
 console.log('SQLite scheduling passed · permissions, paired dates, overlaps, duplicate requests, shared bookings, cancellation, private follow-up, retention, throttling.');
-

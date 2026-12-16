@@ -2,9 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://dhairyarastogi.github.io/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/about/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/accessibility/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/approach/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/book/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/contact/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/cookies/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/faq/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/guidance/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/guidance/always-on-at-work/</loc></url>
@@ -20,11 +22,14 @@
 <url><loc>https://dhairyarastogi.github.io/guidance/overthinking/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/guidance/self-trust/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/guidance/success-without-fulfilment/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/help/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/about/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/international/accessibility/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/approach/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/book/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/contact/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/international/cookies/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/faq/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/guidance/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/guidance/always-on-at-work/</loc></url>
@@ -40,6 +45,7 @@
 <url><loc>https://dhairyarastogi.github.io/international/guidance/overthinking/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/guidance/self-trust/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/guidance/success-without-fulfilment/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/international/help/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/journal/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/journal/asking-to-be-heard/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/journal/comments-about-weight/</loc></url>
@@ -64,6 +70,7 @@
 <url><loc>https://dhairyarastogi.github.io/international/sessions/meditation/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/sessions/rtt/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/sessions/sister-code/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/international/terms/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/international/workshops/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/journal/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/journal/asking-to-be-heard/</loc></url>
@@ -89,5 +96,6 @@
 <url><loc>https://dhairyarastogi.github.io/sessions/meditation/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/sessions/rtt/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/sessions/sister-code/</loc></url>
+<url><loc>https://dhairyarastogi.github.io/terms/</loc></url>
 <url><loc>https://dhairyarastogi.github.io/workshops/</loc></url>
 </urlset>

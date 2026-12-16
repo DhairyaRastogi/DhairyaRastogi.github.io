@@ -146,20 +146,24 @@ function convert(day,hour,zone){
 const checklist=$('.checklist');
 if(checklist){
  const key='personal-listening-21-v2',keep=$('#keep'),days=all('.tick'),count=$('#count');
- function status(){
+ function status(write=true){
   const done=days.filter(d=>d.checked).length;
   count.textContent=done+' of '+days.length+' listening days marked.';
   try{
-   if(keep.checked)localStorage.setItem(key,days.map(d=>Number(d.checked)).join(''));
+   if(!write)return;
+   if(keep.checked)localStorage.setItem(key,JSON.stringify({ticks:days.map(d=>Number(d.checked)).join(''),until:Date.now()+30*86400000}));
    else localStorage.removeItem(key);
   }catch{keep.checked=false;count.textContent+=' Browser storage is unavailable. Changes will stay on this page only.'}
  }
  try{
-  const value=localStorage.getItem(key);
+  const raw=localStorage.getItem(key);
+  const saved=raw?.startsWith('{')?JSON.parse(raw):null;
+  const value=saved&&saved.until>Date.now()?saved.ticks:null;
+  if(raw&&!value)localStorage.removeItem(key);
   if(value&&value.length===days.length&&/^[01]+$/.test(value)){keep.checked=true;days.forEach((d,i)=>d.checked=value[i]==='1')}
  }catch{}
- checklist.hidden=false;checklist.onchange=status;
- $('#clear').onclick=()=>{days.forEach(d=>d.checked=false);keep.checked=false;status()};status();
+ checklist.hidden=false;checklist.onchange=()=>status();
+ $('#clear').onclick=()=>{days.forEach(d=>d.checked=false);keep.checked=false;status()};status(false);
 }
 function calendar(day,hour,count=7){
  const id=day.replaceAll('-','')+'T'+hour.replace(':','')+'00';

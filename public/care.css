@@ -1,0 +1,40 @@
+/* Shared support and keyboard controls */
+.care-links{display:flex;align-items:center;gap:0 25px;flex-wrap:wrap;padding:18px 0;border-top:1px solid #a8b3a8}
+.care-links a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:5px;font-size:.94rem}
+.care-heading h1{font-size:clamp(2.4rem,5.6vw,5.3rem);max-width:21ch;margin:auto}
+.care-read,.care-links,.care-read .btn{overflow-wrap:anywhere}
+.care-read h2+p{margin-top:15px}
+.care-read a:not(.btn),.consent-note a{font-size:inherit;text-decoration:underline;text-underline-offset:4px}
+.care-action,.care-box{background:#e9efe6;border-radius:8px;padding:clamp(18px,4vw,40px);margin-top:24px}
+.care-box{margin-top:0}
+.care-box :is(input,select){display:block;background:var(--paper);color:var(--ink);font:inherit;font-size:1rem;border:1px solid #576858;border-radius:5px;width:100%;min-height:48px;padding:9px 11px;min-width:0}
+.care-box label{display:block;margin:16px 0 6px}
+.care-box form>label:first-child{margin-top:0}
+.care-box p,.care-action p{margin:18px 0 0}
+#care-status{white-space:pre-line;overflow-wrap:anywhere}
+#care-summary{padding:18px;border-left:4px solid var(--gold);background:var(--paper)}
+.review-note{font-size:.95rem;margin-bottom:22px;color:var(--ink)}
+:where(a,button,summary,select,input,textarea,[tabindex],audio,video):focus-visible{outline:3px solid #153d31!important;outline-offset:3px;box-shadow:0 0 0 7px #fff9e9!important}
+#main:focus{outline:none!important;box-shadow:none!important}
+:where(a,button,input,select,summary,textarea,[tabindex]){scroll-margin-top:10px;scroll-margin-bottom:12px}
+#dayGrid button:focus-visible{outline-offset:-4px;z-index:1}
+#dayGrid button:disabled{opacity:1;color:#656e65}
+#dayGrid button:not(:disabled){border:1px solid #5b7869;font-weight:600}
+#dayGrid button[aria-pressed=true]{text-decoration:underline;text-underline-offset:4px}
+#slotList button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #fff9e9,0 0 0 2px #153d31}
+#slotList button{border:1px solid #557265}
+.sendBox .consent-note,.sendBox .consent-note a{font-size:.95rem;color:#fffaf1}
+.sendBox .consent-note a:hover{color:#ffdfa3}
+.sendBox .consent input{min-width:22px;vertical-align:middle}
+.care-box .btn,.dots button,.hamb{min-height:44px}
+.dots button{width:44px}
+.fine,.fine span{color:var(--muted)}
+@media(prefers-contrast:more){:root{--muted:#122f25;--gold:#6a3b13;--border:#5a705c}}
+@media(forced-colors:active){button[aria-pressed=true]{border:3px solid Highlight!important}button:focus-visible{outline:3px solid Highlight!important}}
+@media(max-width:420px){.head .booking{font-size:.76rem;padding-inline:9px}.head .booking svg{display:none}.care-box .actions{gap:14px}}
+@media(max-width:355px){.head .booking{font-size:.73rem;padding-inline:7px}.care-links{gap:0 15px}}
+#replyText{width:100%;display:block;font:inherit}
+.starts-1{grid-column-start:1}.starts-2{grid-column-start:2}.starts-3{grid-column-start:3}.starts-4{grid-column-start:4}.starts-5{grid-column-start:5}.starts-6{grid-column-start:6}.starts-7{grid-column-start:7}
+.heroCopy{text-shadow:0 1px 5px #132119aa}
+.heroCopy .btn{text-shadow:none}
+@media (prefers-contrast:more){.heroCopy{background:#102b21}.hero:after{background:linear-gradient(to top,#152d22 0%,transparent 85%)}}

@@ -1,10 +1,10 @@
 (()=>{
 const $=id=>document.getElementById(id);
 if(!$('planner'))return;
-const world=$('planner').dataset.version==='world',preview=location.protocol==='file:';
+const world=$('planner').dataset.version==='world';
 const region=$('pricing'),kind=$('service'),zone=$('zone-choice'),days=$('dayGrid'),slots=$('slotList'),form=$('enquire');
 const india='Asia/Kolkata',day=86400000;
-let rows=[],month='',date='',picked=null,mode='loading',pending=false;
+let generation=0,rows=[],month='',date='',picked=null,mode='loading',pending=false;
 const format=(t,z,opts)=>new Intl.DateTimeFormat('en-GB',{timeZone:z,...opts}).format(t);
 const full=(t,z)=>format(t,z,{weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit',hour12:true,timeZoneName:'short'});
 function iso(t,z){return new Intl.DateTimeFormat('sv-SE',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit'}).format(t)}
@@ -22,28 +22,32 @@ if([...kind.options].some(o=>o.value===query.get('session')))kind.value=query.ge
 if([...region.options].some(o=>o.value===query.get('region')))region.value=query.get('region');
 function details(){
  const r=region.selectedOptions[0],s=kind.selectedOptions[0];
+ if(!region.value)return {label:s.textContent,market:"",fee:"Select a region"};
  const amount=Number(r.dataset[kind.value]);
  return {label:s.textContent,market:r.textContent,fee:r.dataset.currency+' '+amount.toLocaleString('en-IN')};
 }
 const button=(root,title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;root.append(b);return b};
 function reset(){picked=null;form.hidden=true;$('statusMessage').textContent='';$('chatRequest').removeAttribute('href');$('consent').checked=false}
 function choose(s,b){
+ if(pending)return;
+ if(!region.value){region.focus();return}
+ $('done').textContent='';$('save-request').hidden=true;
  reset();picked=s;
  for(const node of slots.children)node.setAttribute('aria-pressed',String(node===b));
  const d=details(),times=[s.first,s.second].filter(Boolean);
  const when=times.map(t=>full(t,zone.value)).join(' · ');
  $('myTimes').textContent=when;
  $('delhiTimes').textContent=world?'New Delhi · '+times.map(t=>full(t,india)).join(' · '):s.second?'Both appointments are in India Standard Time. Follow-ups are arranged separately.':'India Standard Time';
- $('requestTitle').textContent=d.label+' · '+d.fee+(world?' estimate':'');
- const msg=mode==='live'?'Hello Puja, could you confirm '+d.label+' for '+when+' ('+zone.value+')? My region is '+d.market+'. Please confirm the fee and arrangements.':'Hello Puja, could you suggest a time for '+d.label+'? My time zone is '+zone.value+' and my region is '+d.market+'.';
+ $('requestTitle').textContent=d.label+' · '+d.fee+(world&&region.value?' estimate':'');
+ const msg='Hello Puja, could you confirm availability for '+full(s.first,zone.value)+' ('+zone.value+')?';
  $('chatRequest').href='https://wa.me/919818939687?text='+encodeURIComponent(msg);
- $('requestFields').hidden=mode!=='live';$('previewNote').hidden=mode==='live';form.hidden=false;
+ $('requestFields').hidden=false;form.hidden=false;form.querySelector?.('h2')?.focus();
 }
 function renderDay(){
  reset();slots.replaceChildren();
  for(const b of days.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.date===date));
  $('dayTitle').textContent=date?format(Date.parse(date+'T12:00Z'),'UTC',{weekday:'long',month:'long',day:'numeric'}):'No times this month';
- if(!date)return;
+ if(!date||!region.value)return;
  for(const s of rows.filter(r=>r.kind===kind.value&&iso(r.first,zone.value)===date)){
   const end=s.first+({rtt:120,coaching:60,meditation:30}[s.kind])*60000;
   const time=t=>format(t,zone.value,{hour:'numeric',minute:'2-digit',hour12:true});
@@ -64,60 +68,74 @@ function draw(first=false){
  const total=new Date(Date.parse(shift(month,1)+'-01T12:00Z')-day).getUTCDate();
  for(let n=1;n<=total;n++){
   const d=month+'-'+String(n).padStart(2,'0');
-  const b=button(days,n,()=>{date=d;renderDay()});b.dataset.date=d;b.disabled=!dates.has(d);
-  if(n===1)b.style.gridColumnStart=(new Date(pivot).getUTCDay()+6)%7+1;
+  const b=button(days,n,()=>{date=d;renderDay();slots.children[0]?.focus?.()});b.dataset.date=d;b.disabled=!dates.has(d);
+  if(n===1)b.className='starts-'+((new Date(pivot).getUTCDay()+6)%7+1);
   b.setAttribute('aria-label',format(Date.parse(d+'T12:00Z'),'UTC',{dateStyle:'full'})+(b.disabled?', unavailable':', select'));
   if(!date&&!b.disabled)date=d;
  }
  const d=details();
- $('priceShown').textContent=d.fee+(world?' estimate':'');
+ const chooseRegion=world&&!region.value;
+ const empty=relevant.length===0;
+ $('month-view').hidden=empty||chooseRegion;
+ $('reloadTimes').hidden=mode==='loading'||(mode==='live'&&chooseRegion);
+ $('ask-alternative').hidden=mode==='loading'||(mode==='live'&&(!empty||chooseRegion));
+ $('availability').textContent=mode==='loading'?'Checking availability…':mode==='offline'?'We couldn’t load the calendar. Try again or contact Puja directly.':chooseRegion?'Select a region to see the fee and local times.':empty?'No open times for this session at the moment. Ask Puja about a date that works for you.':date?'Choose a highlighted date, then a time. Puja confirms your request personally.':'No open dates in this month. Try another month.';
+ $('priceShown').textContent=d.fee+(world&&region.value?' estimate':'');
  $('sessionLength').textContent=kind.value==='rtt'?'Five parts · two 2-hour appointments, a 21-day recording and two 30-minute follow-ups.':kind.value==='meditation'?'30 minutes · Guided online practice':'60 minutes · Private online conversation';
  $('rttHint').hidden=kind.value!=='rtt';
  renderDay();
 }
-function sample(){
- const result=[];
- for(let i=2;i<=29;i++){
-  const date=iso(Date.now()+i*day,india),wk=new Date(date+'T12:00Z').getUTCDay();
-  if(!wk||wk===6)continue;
-  const start=h=>Date.parse(date+'T'+h+':00+05:30');
-  const add=(kind,h,second=0)=>result.push({id:'sample-'+result.length,kind,first:start(h),second});
-  if(wk===2||wk===4)add('coaching','08:00');
-  add('coaching','10:00');add('meditation','12:00');
-  if(wk===1)add('rtt','13:30',start('13:30')+2*day);
-  add('coaching','17:30');
- }
- return result;
-}
 async function api(body){
- const r=await fetch('/api/diary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});
+ const r=await fetch('/api/diary',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(15000):undefined});
  if(!r.headers.get('content-type')?.includes('application/json'))throw Error('Calendar offline. Please ask Puja directly.');
- const data=await r.json();if(!r.ok)throw Error(data.error||'Please try later.');return data;
+ const data=await r.json();if(!r.ok)throw Object.assign(Error(data.error||'Please try later.'),{status:r.status});return data;
 }
 async function load(){
- rows=[];mode='loading';$('availability').textContent='Checking times…';$('planner').hidden=false;draw(true);
+ const n=++generation;
+ rows=[];mode='loading';$('planner').hidden=false;draw(true);
  try{
-  if(preview){rows=sample();mode='sample';$('availability').textContent='Preview only · These are sample dates. No appointments are reserved here.'}
-  else{
-   const data=await api({op:'times'});rows=data.slots;mode='live';
-   $('availability').textContent=rows.length?'Choose a highlighted day. Puja confirms your request personally.':'No times are published yet. Ask Puja about a suitable date.';
-  }
- }catch{mode='offline';$('availability').textContent='Live availability is not connected here. Request a time directly from Puja.'}
+  const data=await api({op:'times'});
+  if(n!==generation)return;
+  if(!Array.isArray(data.slots))throw Error();
+  rows=data.slots;mode='live';
+ }catch{if(n!==generation)return;mode='offline'}
  draw(true);
 }
 $('before').onclick=()=>{month=shift(month,-1);draw()};
 $('after').onclick=()=>{month=shift(month,1);draw()};
-for(const c of [region,kind,zone])c.onchange=()=>{draw(true);$('done').textContent=''};
+for(const c of [region,kind,zone])c.onchange=()=>{draw(true);$('done').textContent='';$('save-request').hidden=true};
 $('reloadTimes').onclick=()=>{if(!pending)load()};
 form.onsubmit=async e=>{
  e.preventDefault();if(!picked||mode!=='live'||pending)return;
  const d=details(),s=picked,z=zone.value;
- pending=true;$('submitRequest').disabled=true;
+ const fields=[region,kind,zone,$('requestEmail'),$('consent'),$('submitRequest'),$('reloadTimes')];
+ pending=true;for(const field of fields)field.disabled=true;
+ $('month-view').inert=true;
+ $('statusMessage').textContent='Sending your request…';
  try{
-  await api({op:'request',id:s.id,kind:s.kind,first:s.first,second:s.second,email:$('requestEmail').value,zone:z,market:region.value,consent:$('consent').checked});
-  $('done').textContent='Request received for '+d.label+' · '+full(s.first,z)+'. Wait for Puja’s confirmation before making plans. No payment was taken.';form.reset();reset();$('done').focus();
- }catch(err){$('statusMessage').textContent=err.message+' Refresh before requesting again.'}
- finally{pending=false;$('submitRequest').disabled=false}
+  const ack=await api({op:'request',id:s.id,kind:s.kind,first:s.first,second:s.second,email:$('requestEmail').value,zone:z,market:region.value,consent:$('consent').checked,notice:'2026-12-16.1'});
+  if(!ack.received||!ack.ticket)throw Error('Could not verify receipt.');
+  const time=[s.first,s.second].filter(Boolean).map(t=>full(t,z)).join(' and ');
+  const note='Request received · '+d.label+' · '+time+' ('+z+'). Reference '+ack.ticket+'. Puja will reply by email. Please wait for confirmation. No payment was taken.';
+  const save=$('save-request');
+  save.href='data:text/plain;charset=utf-8,'+encodeURIComponent(['Transform with Puja',note,d.fee+(world?' estimate':''),'Contact pujasharmaclient.queries@gmail.com'].join('\n'));
+  save.hidden=false;
+  $('done').textContent=note;form.reset();reset();$('done').focus();
+ }catch(err){
+  if(err.status===409){
+   await load();
+   $('done').textContent='That time is no longer available. We’ve refreshed the calendar. Choose another time or ask Puja for help.';
+   $('done').focus();
+  }else{
+   $('statusMessage').textContent=err.status===400?'Please check your email and consent, then try again.':err.status===429?'Please try again later or contact Puja directly.':'We couldn’t verify your request. Refresh the times or ask Puja directly by email. No payment was taken.';
+  }
+  $('statusMessage').setAttribute('role','alert');
+ }finally{pending=false;for(const field of fields)field.disabled=false;$('month-view').inert=false}
 };
 load();
+window.addEventListener('pagehide',()=>{
+ $('requestEmail').value='';$('consent').checked=false;$('done').textContent='';
+ $('save-request').hidden=true;$('save-request').removeAttribute('href');
+});
+window.addEventListener('pageshow',e=>{if(e.persisted&&!pending)load()});
 })();
