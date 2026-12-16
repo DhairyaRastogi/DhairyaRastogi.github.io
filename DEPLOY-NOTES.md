@@ -1,12 +1,31 @@
-# Deploy Transform with Puja for public review
+# Transform with Puja · GitHub Pages review
 
-The owner wants a lasting HTTPS link that opens on mobile data or another Wi-Fi network, with no visitor login and no reliance on a running laptop. The website is built. Keep its wording, visual design, links and assets unchanged.
+Use the existing DhairyaRastogi/DhairyaRastogi.github.io repository. The workflow publishes public/ from main. Preserve .github/workflows/deploy.yml, the review noindex instructions and the current domain. Anyone with the link can read a review build.
 
-1. Use a new, separate static site in the owner’s hosting account, preferably Netlify. If an account is already connected, use it. Otherwise let the owner sign in through the provider. Do not request passwords or tokens in chat. Avoid paid upgrades, changing DNS, overwriting an existing project or replacing the existing Puja Sharma website.
-2. Extract the ZIP. Publish **only the contents of public/** at the web root. It contains index.html, 21 additional pages, a 404 page and media. No build command, dependencies, database, environment variables or server are required. Keep directory indexes and the folder structure. Do not rewrite every URL to the homepage.
-3. The public folder works immediately. For Netlify manual deployment, drop the extracted public folder into https://app.netlify.com/drop while signed in. Alternatively create a separate new project with the Netlify CLI and deploy the public directory to that project. Use that new project's stable production URL. Do not use localhost, a LAN address, a temporary tunnel or an authenticated preview.
-4. Once the permanent host address is known, run `python3 set-origin.py https://YOUR-NEW-HOST` from the unzipped folder, replacing the example with the exact HTTPS origin. This sets full link-preview and canonical URLs. Redeploy only public/ to that same new project. If Python is unavailable, the relative metadata still permits normal browsing. Keep noindex enabled for review. Anyone with the link can access the content.
-5. Verify the actual public URL without a login. Check /, /about/, /sessions/coaching/, /book/?session=coaching, /journal/evening-pause/ and /media/share.jpg. Refresh a nested page. Confirm the portrait, video, mobile menu, finder, timer and booking options work. Booking links lead to the current site. Do not submit a booking, payment or enquiry.
-6. Return the verified public HTTPS URL, the owner’s project management link and any remaining issues. If a hosting login is required, say which step remains. Do not claim deployment without a working URL.
+## Before pushing a review
 
-The review version requests exclusion from search results. That is not access control. The production SEO build is separate. Before any future launch, confirm approvals for photos, event footage, testimonial excerpts and programme terms. Keep the old calendar service available.
+Run `python3 verify.py`, `node --check public/site.js`, `node test-interactions.cjs` and `git diff --check`. The Python check includes the noindex review rule. The Node suite runs with a simulated DOM. Neither requires packages.
+
+Serve public/ at the root on a test machine. Check the following on a phone and a desktop, then repeat on the published URL using a separate network.
+
+- Check widths of 320, 390, 768 and 1440 px for overflow, contrast and portrait crops. Test keyboard navigation, the mobile menu, modal focus, Escape and the skip link.
+- Check both homepage actions. Play the talk with captions and close it. Complete the finder with a private, practical, free choice and then a group choice. Try Back and Start again.
+- Check /sessions/ filters and /book/?session=coaching. Verify all three calendar destinations and the time zone displayed by the external provider without entering client data. The RTT entry shows only 45 minutes. Confirm full scheduling directly.
+- On /book/#private check the draft using an email app. Never submit a real booking, payment or email during QA.
+- On /online/ check a winter and summer date. On /practice/pause/ play, scrub and download the MP3. On /practice/week/ inspect the exported seven-event recurrence. On /practice/listening/ try opt-in, refresh and clear. Check a deep link refresh and an invalid path.
+- Verify the latest deployment succeeded in GitHub Actions and that /approach/, /practice/, /media/talk.vtt and /sitemap.xml return the new files.
+
+## Owner decisions before the public launch
+
+- Obtain Puja’s sign-off on the copy in her voice, AI-assisted hero, event and group images, footage, certificate details and reuse of published client excerpts. Names are withheld. Exact excerpts may still be searchable. Replace the excerpts if consent cannot be established. Never present illustrative examples as client outcomes.
+- Confirm the coaching and programme fees, Sister Code total, group dates, body image timetable and terms, actual RTT follow-up schedule and refund terms. Check how email, notes, recordings and deletion requests are handled. Confirm which locations may be served. Enquiries about talks, calls and updates require a person to reply.
+- Choose the production domain and ensure the old booking calendar remains reachable. Map genuine old URLs with permanent redirects only on the appropriate host. With explicit launch approval, set the production origin using set-origin.py, enable indexing on the production pages and headers, retain noindex for 404, advertise the sitemap in robots.txt, adapt the preview-only test, then verify the live domain, indexing and search dashboards. Avoid indexing two copies.
+- Validate performance on phones, search snippets and the appointment journey on the final origin. No rankings or referrals are guaranteed.
+
+## Measuring a sustainable practice
+
+The browser dispatches a local puja-action event with only a fixed name. Events are finder_start, finder_complete, email_draft, phone_link and calendar_open. Nothing is transmitted or counted by default. If approved, connect aggregate counts only. Never send the URL, individual guide choice, finder answers, message, contact details or checklist. Keep sensitive pages free of session replay.
+
+Weekly, record aggregate counts of first enquiries, qualified enquiries, confirmed sessions, attended sessions, distinct clients, hours and requested follow-ups separately. A draft or click is not a booking. Compare weekly attended clients to the 20-client goal. Compute conversion by enquiry cohort and reserve time for admin, follow-ups and the roughly three-hour RTT appointment. For example, 14 coaching clients, four meditation clients and two RTT clients would use 22 direct hours if each attends once. Set the RTT limit with Puja. This is a planning example only.
+
+Check the finder completion rate once aggregate counts are available. If it is low, try a shorter path. If completions are high but enquiries are low, verify that relevant formats, schedules and full programme fees are clear. If enquiries rise but attendance stalls, inspect scheduling, response time and availability before expanding promotion.

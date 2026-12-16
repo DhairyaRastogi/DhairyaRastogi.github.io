@@ -18,3 +18,7 @@ for file in root.rglob('*.html'):
     s=re.sub(r'(<script type="application/ld\+json">)(.*?)(</script>)',lambda m:m[1]+json.dumps(update(json.loads(m[2])),ensure_ascii=False)+m[3],s)
     file.write_text(s)
 print('Updated metadata for',arg)
+for name in ('sitemap.xml','robots.txt'):
+    path=root/name
+    if path.exists():
+        path.write_text(path.read_text().replace(previous+'/',arg+'/'))
